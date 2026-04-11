@@ -1,0 +1,129 @@
+{
+  "numbers": [
+    {
+      "number": 1,
+      "word": "One",
+      "description": "Hold up one finger on your dominant hand (index finger extended, other fingers folded in a fist)."
+    },
+    {
+      "number": 2,
+      "word": "Two",
+      "description": "Hold up two fingers on your dominant hand (index and middle finger extended, palm facing outward)."
+    },
+    {
+      "number": 3,
+      "word": "Three",
+      "description": "Hold up three fingers on your dominant hand (index, middle, and ring finger extended, palm facing outward)."
+    },
+    {
+      "number": 4,
+      "word": "Four",
+      "description": "Hold up four fingers on your dominant hand (all fingers except thumb extended, palm facing outward)."
+    },
+    {
+      "number": 5,
+      "word": "Five",
+      "description": "Open all five fingers on your dominant hand wide with palm facing outward."
+    },
+    {
+      "number": 6,
+      "word": "Six",
+      "description": "Both hands make 'five' shapes. Cross them with thumbs over the other hand's fingers to show six."
+    },
+    {
+      "number": 7,
+      "word": "Seven",
+      "description": "Make a '5' with one hand and '2' with the other hand, keeping them side by side."
+    },
+    {
+      "number": 8,
+      "word": "Eight",
+      "description": "Make a '5' with one hand and '3' with the other hand, keeping them side by side."
+    },
+    {
+      "number": 9,
+      "word": "Nine",
+      "description": "Make a '5' with one hand and '4' with the other hand, keeping them side by side."
+    },
+    {
+      "number": 10,
+      "word": "Ten",
+      "description": "Make two fists and hold them side by side, then twist them outward showing completion of one set of ten."
+    },
+    {
+      "number": 11,
+      "word": "Eleven",
+      "description": "Hold both index fingers up, palms facing outward, and wiggle them slightly."
+    },
+    {
+      "number": 12,
+      "word": "Twelve",
+      "description": "Hold both index and middle fingers up on both hands, palms facing outward, and wiggle them slightly."
+    },
+    {
+      "number": 13,
+      "word": "Thirteen",
+      "description": "Make a '3' handshape with one hand and move it in a small circular motion at the side of your head."
+    },
+    {
+      "number": 14,
+      "word": "Fourteen",
+      "description": "Make a '4' handshape with one hand and move it in a small circular motion at the side of your head."
+    },
+    {
+      "number": 15,
+      "word": "Fifteen",
+      "description": "Make a flat '5' handshape and move it in a small circular motion at the side of your head."
+    },
+    {
+      "number": 16,
+      "word": "Sixteen",
+      "description": "Make a '6' handshape with one hand and move it in a small circular motion."
+    },
+    {
+      "number": 17,
+      "word": "Seventeen",
+      "description": "Make a '7' by combining two hands and move in a small circular motion."
+    },
+    {
+      "number": 18,
+      "word": "Eighteen",
+      "description": "Make an '8' by combining two hands and move in a small circular motion."
+    },
+    {
+      "number": 19,
+      "word": "Nineteen",
+      "description": "Make a '9' by combining two hands and move in a small circular motion."
+    },
+    {
+      "number": 20,
+      "word": "Twenty",
+      "description": "Make a 'G' handshape (thumb and index finger extended, other fingers folded) and wiggle it twice."
+    },
+    {
+      "number": 21,
+      "word": "Twenty-one",
+      "description": "Make a '20' motion followed by extending one finger to show '21'."
+    },
+    {
+      "number": 22,
+      "word": "Twenty-two",
+      "description": "Make a '20' motion followed by extending two fingers to show '22'."
+    },
+    {
+      "number": 23,
+      "word": "Twenty-three",
+      "description": "Make a '20' motion followed by extending three fingers to show '23'."
+    },
+    {
+      "number": 24,
+      "word": "Twenty-four",
+      "description": "Make a '20' motion followed by extending four fingers to show '24'."
+    },
+    {
+      "number": 25,
+      "word": "Twenty-five",
+      "description": "Make a '20' motion followed by opening all five fingers to show '25'."
+    }
+  ]
+}

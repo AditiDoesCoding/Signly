@@ -1,0 +1,104 @@
+{
+  "basic_words": [
+    {
+      "id": 1,
+      "english": "Hello",
+      "description": "Raise your dominant hand with fingers spread, palm facing outward at head level. Move hand outward and downward in a wave motion."
+    },
+    {
+      "id": 2,
+      "english": "Thank you",
+      "description": "Flatten both hands, fingers together. Bring hands to mouth and move them outward toward the person in a 'blowing kiss' motion."
+    },
+    {
+      "id": 3,
+      "english": "Yes",
+      "description": "Make a fist with your dominant hand and nod it up and down like nodding your head."
+    },
+    {
+      "id": 4,
+      "english": "No",
+      "description": "Hold your index and middle finger together on your dominant hand. Point fingers to the side twice while shaking your head."
+    },
+    {
+      "id": 5,
+      "english": "Please",
+      "description": "Place your flat hand on your chest and move it in small circles in a polite, gentle manner."
+    },
+    {
+      "id": 6,
+      "english": "Sorry",
+      "description": "Make a fist with your dominant hand and rub it in circular motions on your chest over your heart area."
+    },
+    {
+      "id": 7,
+      "english": "Help",
+      "description": "Make an 'A' handshape with your non-dominant hand (fist with thumb extended). Push your dominant flat hand upward to lift it."
+    },
+    {
+      "id": 8,
+      "english": "Water",
+      "description": "Make a 'W' handshape with your dominant hand (three fingers extended). Tap your chin twice with the middle finger."
+    },
+    {
+      "id": 9,
+      "english": "Food",
+      "description": "Bring all your fingertips together on your dominant hand, forming a flat 'O' shape. Touch your lips and then bring hand downward."
+    },
+    {
+      "id": 10,
+      "english": "Tired",
+      "description": "Place both hands on your shoulders with fingers spread. Quickly move them down your sides while contracting your body slightly."
+    },
+    {
+      "id": 11,
+      "english": "Happy",
+      "description": "Both hands in flat position, palms facing inward. Move them upward along both sides of your face from chin to forehead with smile expression."
+    },
+    {
+      "id": 12,
+      "english": "Sad",
+      "description": "Both hands in flat position at forehead level. Move them downward along the sides of your face with sad expression."
+    },
+    {
+      "id": 13,
+      "english": "Sleep",
+      "description": "Place the back of your hands against your cheeks. Tilt your head and move hands downward and forward to rest on your lap."
+    },
+    {
+      "id": 14,
+      "english": "Wake up",
+      "description": "Make 'O' shapes with both hands near your eyes. Quickly open all fingers while moving hands away from your face."
+    },
+    {
+      "id": 15,
+      "english": "Walk",
+      "description": "Make inverted 'V' shapes with both index and middle fingers. Alternate moving them forward on a flat surface to indicate walking motion."
+    },
+    {
+      "id": 16,
+      "english": "Run",
+      "description": "Similar to walk, but with faster alternating movement of the inverted 'V' shapes."
+    },
+    {
+      "id": 17,
+      "english": "Stop",
+      "description": "Move your dominant hand across your body with an open palm facing the person in a firm stopping gesture."
+    },
+    {
+      "id": 18,
+      "english": "Go",
+      "description": "Make a pointing gesture with your index finger moving away from your body in the direction of movement."
+    },
+    {
+      "id": 19,
+      "english": "Come",
+      "description": "Curl all fingers on your dominant hand and make a 'come here' motion toward your body."
+    },
+    {
+      "id": 20,
+      "english": "Love",
+      "description": "Cross both arms over your chest with hands making fists. This gesture shows holding love in your heart."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "marathi_basic_words": [
+    {
+      "id": 1,
+      "marathi": "नमस्कार",
+      "english": "Hello/Greetings",
+      "transliteration": "Namaskar",
+      "description": "Press palms together in front of your body at chest level and bow slightly - traditional Indian greeting gesture."
+    },
+    {
+      "id": 2,
+      "marathi": "धन्यवाद",
+      "english": "Thank you",
+      "transliteration": "Dhanyavaad",
+      "description": "Flatten both hands and bring them to your mouth, then move outward in a blowing motion."
+    },
+    {
+      "id": 3,
+      "marathi": "हो",
+      "english": "Yes",
+      "transliteration": "Ho",
+      "description": "Make a fist and nod it up and down repeatedly."
+    },
+    {
+      "id": 4,
+      "marathi": "नाही",
+      "english": "No",
+      "transliteration": "Nahi",
+      "description": "Hold index and middle finger up and shake them side to side while shaking head."
+    },
+    {
+      "id": 5,
+      "marathi": "कृपया",
+      "english": "Please",
+      "transliteration": "Kripaya",
+      "description": "Place flat hand on chest and make small circular motions in a polite manner."
+    },
+    {
+      "id": 6,
+      "marathi": "माफ करा",
+      "english": "Sorry/Forgive",
+      "transliteration": "Maf kara",
+      "description": "Make a fist and rub it in circular motions on your chest over heart area."
+    },
+    {
+      "id": 7,
+      "marathi": "पानी",
+      "english": "Water",
+      "transliteration": "Pani",
+      "description": "Make a 'W' handshape and tap your chin twice with middle finger."
+    },
+    {
+      "id": 8,
+      "marathi": "खाना",
+      "english": "Food/Eat",
+      "transliteration": "Khana",
+      "description": "Bring all fingertips together and touch your lips, then move hand downward."
+    },
+    {
+      "id": 9,
+      "marathi": "नाव",
+      "english": "Name",
+      "transliteration": "Nav",
+      "description": "Make an 'N' handshape and tap it twice on the palm of your other hand."
+    },
+    {
+      "id": 10,
+      "marathi": "घर",
+      "english": "Home/House",
+      "transliteration": "Ghar",
+      "description": "Join both hands with fingertips pointing upward to form a roof shape over your head."
+    },
+    {
+      "id": 11,
+      "marathi": "आई",
+      "english": "Mother",
+      "transliteration": "Ai",
+      "description": "Place your thumb on your chin and wiggle your fingers while making a loving expression."
+    },
+    {
+      "id": 12,
+      "marathi": "वडील",
+      "english": "Father",
+      "transliteration": "Vadil",
+      "description": "Place your thumb on your forehead and wiggle your fingers while making a stern expression."
+    },
+    {
+      "id": 13,
+      "marathi": "भाऊ",
+      "english": "Brother",
+      "transliteration": "Bhau",
+      "description": "Point to yourself, then make a 'B' handshape and move it upward from shoulder."
+    },
+    {
+      "id": 14,
+      "marathi": "बहिण",
+      "english": "Sister",
+      "transliteration": "Bahin",
+      "description": "Point to yourself, then trace a line from cheek downward (representing a woman's long hair or braid)."
+    },
+    {
+      "id": 15,
+      "marathi": "मित्र",
+      "english": "Friend",
+      "transliteration": "Mitra",
+      "description": "Lock index and middle fingers together on both hands to show connection between two people."
+    },
+    {
+      "id": 16,
+      "marathi": "शाळा",
+      "english": "School",
+      "transliteration": "Shala",
+      "description": "Clap both hands together twice to represent the school bell ringing."
+    },
+    {
+      "id": 17,
+      "marathi": "मजला",
+      "english": "Fun/Enjoy",
+      "transliteration": "Majla",
+      "description": "Move both hands upward near your face while smiling broadly."
+    },
+    {
+      "id": 18,
+      "marathi": "उद्यास",
+      "english": "Tired",
+      "transliteration": "Udyas",
+      "description": "Place both hands on your shoulders and move them down your sides with tired expression."
+    },
+    {
+      "id": 19,
+      "marathi": "खूप",
+      "english": "Very/Much",
+      "transliteration": "Khup",
+      "description": "Open both hands wide with palms facing each other to show extent or quantity."
+    },
+    {
+      "id": 20,
+      "marathi": "काळ",
+      "english": "Time",
+      "transliteration": "Kal",
+      "description": "Tap your wrist twice where a watch would be worn."
+    },
+    {
+      "id": 21,
+      "marathi": "दिवस",
+      "english": "Day",
+      "transliteration": "Divas",
+      "description": "Point to the sun position in the sky and make a circle with your finger."
+    },
+    {
+      "id": 22,
+      "marathi": "रात",
+      "english": "Night",
+      "transliteration": "Rat",
+      "description": "Lower your hand and move it across your body from right to left (representing the setting sun)."
+    },
+    {
+      "id": 23,
+      "marathi": "संत",
+      "english": "Mood/Feeling",
+      "transliteration": "Sant",
+      "description": "Place hand on heart and move it in circular motions expressing emotions."
+    },
+    {
+      "id": 24,
+      "marathi": "आरोग्य",
+      "english": "Health/Well",
+      "transliteration": "Arogya",
+      "description": "Make 'H' handshape and move it down from shoulder to hip twice."
+    },
+    {
+      "id": 25,
+      "marathi": "धन्यवाद",
+      "english": "Thank you (Gratitude)",
+      "transliteration": "Dhanyavaad",
+      "description": "Both hands pressed together at chest, then move them upward and outward in gratitude gesture."
+    }
+  ]
+}
