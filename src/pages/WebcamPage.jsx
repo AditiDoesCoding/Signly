@@ -25,15 +25,13 @@ export default function WebcamPage() {
   const alphabetSigns = signs.filter(s => s.category === 'alphabet')
   const numberSigns = signs.filter(s => s.category === 'numbers')
   const wordSigns = signs.filter(s => s.category === 'words')
-  const marathiSigns = signs.filter(s => s.category === 'marathi')
   const marathiAlphabetSigns = signs.filter(s => s.category === 'marathi-alphabet')
   
   const practiceSigns = 
     practiceMode === 'alphabet' ? alphabetSigns : 
     practiceMode === 'numbers' ? numberSigns : 
     practiceMode === 'words' ? wordSigns : 
-    practiceMode === 'marathi-alphabet' ? marathiAlphabetSigns :
-    marathiSigns
+    marathiAlphabetSigns
   
   const currentSign = practiceSigns[letterIndex]
   const currentLetter = practiceSigns[letterIndex]?.word ?? 'A'
@@ -109,11 +107,10 @@ export default function WebcamPage() {
         <div className="max-w-[1400px] mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex flex-wrap gap-2">
             {[
-              { id: 'alphabet', label: '🔤 A-Z' },
-              { id: 'numbers', label: '🔢 1-25' },
-              { id: 'words', label: '🗣️ Words' },
-              { id: 'marathi-alphabet', label: '🇮🇳 Marathi ABC' },
-              { id: 'marathi', label: '🍛 Marathi Words' }
+              { id: 'alphabet', label: 'ASL Alphabet' },
+              { id: 'numbers', label: 'ASL Numbers' },
+              { id: 'words', label: 'ASL Words' },
+              { id: 'marathi-alphabet', label: 'Marathi ABC' }
             ].map(cat => (
               <button
                 key={cat.id}
@@ -143,12 +140,12 @@ export default function WebcamPage() {
       </div>
 
       {/* MAIN CONTENT */}
-      <main className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 p-6 lg:p-10">
+      <main className="max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 p-4 lg:p-6">
         
         {/* LEFT PANEL */}
-        <div className="flex flex-col gap-6">
-          <div className="bg-white rounded-[40px] border-4 border-beige-300 p-10 flex flex-col items-center justify-center relative overflow-hidden shadow-xl">
-            <span className="text-[10px] font-black tracking-[0.3em] text-dark-muted uppercase mb-8">
+        <div className="flex flex-col gap-5">
+          <div className="bg-white rounded-[32px] border-4 border-beige-300 p-8 flex flex-col items-center justify-center relative overflow-hidden shadow-xl">
+            <span className="text-[10px] font-black tracking-[0.3em] text-dark-muted uppercase mb-4">
               PRACTICE THIS SIGN
             </span>
 
@@ -160,11 +157,11 @@ export default function WebcamPage() {
                 exit={{ opacity: 0, y: -10 }}
                 className="w-full flex flex-col items-center"
               >
-                <h2 className="text-8xl font-black text-dark-text mb-8 tracking-tighter">
+                <h2 className="text-6xl font-black text-dark-text mb-4 tracking-tighter">
                   {currentLetter}
                 </h2>
 
-                <div className="relative w-[320px] h-[320px] bg-beige-100 rounded-[48px] p-8 mb-8 border-4 border-beige-200 shadow-inner flex items-center justify-center group">
+                <div className="relative w-[220px] h-[220px] bg-beige-100 rounded-[32px] p-6 mb-6 border-4 border-beige-200 shadow-inner flex items-center justify-center group">
                   <img
                     src={currentSign?.src}
                     alt={currentLetter}
@@ -203,16 +200,16 @@ export default function WebcamPage() {
               </motion.div>
             </AnimatePresence>
 
-            <div className="flex gap-4 mt-10 w-full max-w-sm">
+            <div className="flex gap-4 mt-6 w-full max-w-[280px]">
               <button 
                 onClick={handlePrev}
-                className="flex-1 py-4 rounded-2xl bg-white border-2 border-beige-300 text-[10px] font-black tracking-widest hover:border-accent-green transition-all"
+                className="flex-1 py-3 rounded-xl bg-white border-2 border-beige-300 text-[10px] font-black tracking-widest hover:border-accent-green transition-all"
               >
                 PREVIOUS
               </button>
               <button 
                 onClick={handleNext}
-                className="flex-[2] py-4 rounded-2xl bg-dark-card text-white text-[10px] font-black tracking-widest hover:bg-black transition-all shadow-lg"
+                className="flex-[2] py-3 rounded-xl bg-dark-card text-white text-[10px] font-black tracking-widest hover:bg-black transition-all shadow-lg"
               >
                 NEXT SIGN →
               </button>
@@ -221,8 +218,8 @@ export default function WebcamPage() {
         </div>
 
         {/* RIGHT PANEL */}
-        <div className="flex flex-col gap-6">
-          <div className="relative rounded-[40px] overflow-hidden bg-black border-4 border-beige-300 shadow-xl aspect-square group">
+        <div className="flex flex-col gap-5">
+          <div className="relative rounded-[32px] overflow-hidden bg-black border-4 border-beige-300 shadow-xl aspect-[4/3] group">
             {isLoading && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-beige-100 z-30">
                 <div className="w-12 h-12 border-4 border-accent-green border-t-transparent rounded-full animate-spin mb-4" />
@@ -256,12 +253,12 @@ export default function WebcamPage() {
               )}
             </AnimatePresence>
 
-            <div className="absolute bottom-6 left-6 right-6 z-20">
-              <div className="bg-white/90 backdrop-blur-md border border-beige-300 rounded-3xl p-6 flex items-center gap-6 shadow-xl">
-                <div className="w-20 h-20 bg-beige-100 rounded-2xl flex items-center justify-center border border-beige-200">
-                  <span className="text-5xl font-black text-dark-text">{detectedLetter || "—"}</span>
+            <div className="absolute bottom-4 left-4 right-4 z-20">
+              <div className="bg-white/90 backdrop-blur-md border border-beige-300 rounded-2xl p-4 flex items-center gap-4 shadow-xl">
+                <div className="w-16 h-16 bg-beige-100 rounded-xl flex items-center justify-center border border-beige-200 shrink-0">
+                  <span className="text-4xl font-black text-dark-text">{detectedLetter || "—"}</span>
                 </div>
-                <div className="flex-1 space-y-3">
+                <div className="flex-1 space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="text-[10px] font-black text-dark-muted uppercase tracking-widest">AI Confidence</span>
                     <span className="text-sm font-black text-dark-text">{isNaN(confidence) ? 0 : confidence}%</span>
@@ -277,11 +274,11 @@ export default function WebcamPage() {
             </div>
           </div>
 
-          <div className="bg-white border-4 border-beige-300 rounded-[32px] p-6 shadow-sm">
-            <p className="text-[10px] font-black text-dark-muted uppercase tracking-widest mb-4">Neural Candidates</p>
+          <div className="bg-white border-4 border-beige-300 rounded-[24px] p-5 shadow-sm">
+            <p className="text-[10px] font-black text-dark-muted uppercase tracking-widest mb-3">Neural Candidates</p>
             <div className="flex flex-wrap gap-2">
               {topCandidates.length > 0 ? topCandidates.map((c, i) => (
-                <span key={i} className="px-3 py-1.5 bg-beige-100 border border-beige-200 rounded-lg text-[10px] font-bold text-dark-muted uppercase">
+                <span key={i} className="px-3 py-1 bg-beige-100 border border-beige-200 rounded-md text-[10px] font-bold text-dark-muted uppercase">
                   {c}
                 </span>
               )) : (

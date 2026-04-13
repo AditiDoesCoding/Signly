@@ -16,18 +16,21 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-[100] w-full bg-white/80 backdrop-blur-md border-b border-beige-300 shadow-sm">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
-        <div className="flex justify-between h-20">
+        <div className="flex items-center justify-between h-20 relative w-full">
           
-          <Link to="/" className="flex items-center gap-3">
-            <div className="bg-accent-green p-2 rounded-xl shadow-lg shadow-accent-green/20">
-              <HandMetal className="text-white" size={20} strokeWidth={3} />
-            </div>
-            <span className="text-2xl font-black tracking-tighter text-dark-text">
-              Signly<span className="text-accent-green">.</span>
-            </span>
-          </Link>
+          <div className="flex-shrink-0 z-10">
+            <Link to="/" className="flex items-center gap-3">
+              <div className="bg-accent-green p-2 rounded-xl shadow-lg shadow-accent-green/20">
+                <HandMetal className="text-white" size={20} strokeWidth={3} />
+              </div>
+              <span className="text-2xl font-black tracking-tighter text-dark-text">
+                Signly<span className="text-accent-green">.</span>
+              </span>
+            </Link>
+          </div>
 
-          <div className="hidden md:flex items-center space-x-2">
+          {/* Centered Navigation */}
+          <div className="hidden md:flex items-center justify-center absolute left-1/2 -translate-x-1/2 gap-2 w-max z-0">
             {links.map((link) => (
               <NavLink
                 key={link.to}
@@ -44,9 +47,10 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            
-            <div className="w-px h-6 bg-beige-300 mx-4" />
+          </div>
 
+          {/* Right-aligned Auth */}
+          <div className="hidden md:flex items-center flex-shrink-0 z-10">
             {user ? (
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-3 bg-beige-200 border border-beige-300 pl-2 pr-4 py-1.5 rounded-2xl">

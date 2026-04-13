@@ -31,6 +31,7 @@ export default function QuizPage() {
   const [correctCount, setCorrectCount] = useState(0);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [quizStarted, setQuizStarted] = useState(false);
+  const [quizCategory, setQuizCategory] = useState(null);
 
   const [detectedLetter, setDetectedLetter] = useState(null);
   const [confidence, setConfidence] = useState(0);
@@ -190,8 +191,9 @@ export default function QuizPage() {
   }, [quizComplete]);
 
   const startNextQuestion = () => {
-    const alphabetSigns = signs.filter(s => s.category === 'alphabet');
-    const remaining = alphabetSigns.filter(s => !usedQuestions.includes(s.id));
+    const targetCategory = quizCategory || 'alphabet';
+    const targetSigns = signs.filter(s => s.category === targetCategory);
+    const remaining = targetSigns.filter(s => !usedQuestions.includes(s.id));
     
     if (remaining.length === 0) {
       setQuizComplete(true);
@@ -212,9 +214,16 @@ export default function QuizPage() {
 
   function generateOptions(correctSign) {
     const opts = [correctSign.word];
-    const alphabetSigns = signs.filter(s => s.category === 'alphabet');
+    const targetCategory = quizCategory || 'alphabet';
+    const targetSigns = signs.filter(s => s.category === targetCategory);
     while(opts.length < 4) {
-      const random = alphabetSigns[Math.floor(Math.random() * alphabetSigns.length)].word;
+      if (targetSigns.length <= 4) {
+        targetSigns.forEach(s => {
+          if (!opts.includes(s.word)) opts.push(s.word);
+        });
+        break;
+      }
+      const random = targetSigns[Math.floor(Math.random() * targetSigns.length)].word;
       if(!opts.includes(random)) opts.push(random);
     }
     return opts.sort(() => Math.random() - 0.5);
@@ -269,58 +278,65 @@ export default function QuizPage() {
     }
     setShowEndConfirm(false);
     resetQuiz();
+    setScore(0);
     setQuizStarted(false);
     setQuizComplete(false);
     setCurrentQuestionIndex(0);
     setCorrectCount(0);
+    setQuizCategory(null);
+    setCurrentSign(null);
   };
 
   if (quizComplete) {
     return (
-      <div className="min-h-screen bg-[#F5F0E8] flex items-center justify-center">
-        <div className="bg-white rounded-3xl shadow-lg p-12 text-center max-w-md w-full">
-          <div className="text-6xl mb-4">🏆</div>
-          <h2 className="text-3xl font-black mb-2">Quiz Complete!</h2>
-          <p className="text-gray-500 mb-6">Here's how you did</p>
+      <div className="min-h-[calc(100vh-64px)] bg-[#F5F0E8] flex items-center justify-center p-6">
+        <div className="bg-white p-8 md:p-10 rounded-[32px] border-4 border-beige-300 shadow-2xl text-center max-w-md w-full relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-3 bg-accent-green"></div>
+          <div className="text-6xl mb-4 mt-2">🏆</div>
+          <h2 className="text-3xl font-black text-dark-text mb-1 tracking-tight">Quiz Complete!</h2>
+          <p className="text-dark-muted font-bold text-base mb-8">Here's how you did</p>
           
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-[#F5F0E8] rounded-2xl p-4">
-              <p className="text-3xl font-black text-green-500">{score}</p>
-              <p className="text-xs text-gray-400 mt-1">POINTS</p>
+          <div className="grid grid-cols-3 gap-3 mb-8">
+            <div className="bg-beige-100 rounded-2xl p-4 border-2 border-transparent hover:border-accent-green transition-colors">
+              <p className="text-3xl font-black text-accent-green mb-1">{score}</p>
+              <p className="text-[10px] font-black text-dark-muted uppercase tracking-widest mt-1">Points</p>
             </div>
-            <div className="bg-[#F5F0E8] rounded-2xl p-4">
-              <p className="text-3xl font-black">{correctCount}/10</p>
-              <p className="text-xs text-gray-400 mt-1">CORRECT</p>
+            <div className="bg-beige-100 rounded-2xl p-4 border-2 border-transparent hover:border-accent-green transition-colors">
+              <p className="text-3xl font-black text-dark-text mb-1">{correctCount}/10</p>
+              <p className="text-[10px] font-black text-dark-muted uppercase tracking-widest mt-1">Correct</p>
             </div>
-            <div className="bg-[#F5F0E8] rounded-2xl p-4">
-              <p className="text-3xl font-black">
+            <div className="bg-beige-100 rounded-2xl p-4 border-2 border-transparent hover:border-accent-green transition-colors">
+              <p className="text-3xl font-black text-dark-text mb-1">
                 {Math.round((correctCount / 10) * 100)}%
               </p>
-              <p className="text-xs text-gray-400 mt-1">ACCURACY</p>
+              <p className="text-[10px] font-black text-dark-muted uppercase tracking-widest mt-1">Accuracy</p>
             </div>
           </div>
 
-          <div className="flex gap-3 justify-center">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               onClick={() => {
                 setQuizComplete(false);
                 setCurrentQuestionIndex(0);
                 resetQuiz();
+                setScore(0);
                 setCorrectCount(0);
                 setAnswerLocked(false);
                 setHasAnswered(false);
                 setTimeLeft(20);
                 setQuizStarted(false);
+                setQuizCategory(null);
+                setCurrentSign(null);
               }}
-              className="px-6 py-3 rounded-xl bg-green-500 text-white font-semibold"
+              className="flex-1 py-3 bg-accent-green text-white font-black text-base rounded-xl shadow-lg hover:scale-105 transition-transform"
             >
               Play Again
             </button>
             <button
               onClick={() => navigate('/dictionary')}
-              className="px-6 py-3 rounded-xl border border-gray-300 font-semibold"
+              className="flex-1 py-3 bg-white border-[3px] border-beige-300 rounded-xl font-black text-base text-dark-text hover:border-accent-green hover:text-accent-green transition-all shadow-lg"
             >
-              Back to Dictionary
+              Dictionary
             </button>
           </div>
         </div>
@@ -328,7 +344,7 @@ export default function QuizPage() {
     );
   }
 
-  if (!mode || !quizStarted) {
+  if (!mode) {
     return (
       <div className="min-h-[calc(100vh-64px)] bg-[#F5F0E8] flex items-center justify-center p-6">
         <div className="max-w-[1200px] w-full text-center">
@@ -336,23 +352,55 @@ export default function QuizPage() {
           <p className="text-dark-muted mb-12 text-xl font-bold">Test your sign language skills.</p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <button onClick={() => { setMode('visual'); setQuizStarted(true); }} className="group bg-white p-10 rounded-3xl border-4 border-beige-300 hover:border-accent-green transition-all shadow-xl text-left">
+            <button onClick={() => { setMode('visual'); }} className="group bg-white p-10 rounded-3xl border-4 border-beige-300 hover:border-accent-green transition-all shadow-xl text-left">
               <div className="bg-beige-200 p-4 rounded-2xl w-fit mb-6 text-accent-green group-hover:scale-110 transition-transform"><Brain size={48} /></div>
               <h2 className="text-3xl font-black text-dark-text mb-2">Visual Quiz</h2>
               <p className="text-dark-muted font-bold">Identify signs from images.</p>
-              <div className="mt-8 flex items-center gap-2 text-accent-green font-black uppercase tracking-widest text-sm"><span>Start Now</span><ArrowRight size={16} /></div>
+              <div className="mt-8 flex items-center gap-2 text-accent-green font-black uppercase tracking-widest text-sm"><span>Select Category</span><ArrowRight size={16} /></div>
             </button>
-            <button onClick={() => { setMode('camera'); setQuizStarted(true); }} className="group bg-white p-10 rounded-3xl border-4 border-beige-300 hover:border-accent-green transition-all shadow-xl text-left">
+            <button onClick={() => { setMode('camera'); }} className="group bg-white p-10 rounded-3xl border-4 border-beige-300 hover:border-accent-green transition-all shadow-xl text-left">
               <div className="bg-beige-200 p-4 rounded-2xl w-fit mb-6 text-accent-green group-hover:scale-110 transition-transform"><Camera size={48} /></div>
               <h2 className="text-3xl font-black text-dark-text mb-2">Sign It!</h2>
               <p className="text-dark-muted font-bold">Perform signs for the AI.</p>
-              <div className="mt-8 flex items-center gap-2 text-accent-green font-black uppercase tracking-widest text-sm"><span>Connect Camera</span><ArrowRight size={16} /></div>
+              <div className="mt-8 flex items-center gap-2 text-accent-green font-black uppercase tracking-widest text-sm"><span>Select Category</span><ArrowRight size={16} /></div>
             </button>
           </div>
         </div>
       </div>
     );
   }
+
+  if (mode && !quizCategory) {
+    return (
+      <div className="min-h-[calc(100vh-64px)] bg-[#F5F0E8] flex items-center justify-center p-6">
+        <div className="max-w-[1200px] w-full text-center">
+          <h1 className="text-5xl font-black text-dark-text mb-4 tracking-tighter">Select <span className="text-accent-green">Category.</span></h1>
+          <p className="text-dark-muted mb-12 text-xl font-bold">What would you like to be quizzed on?</p>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
+            {[
+              { id: 'alphabet', label: 'ASL Alphabet', desc: 'A-Z Finger spelling' },
+              { id: 'numbers', label: 'ASL Numbers', desc: 'Numbers 1-25' },
+              { id: 'words', label: 'ASL Words', desc: 'Common everyday signs' },
+              { id: 'marathi-alphabet', label: 'Marathi ABC', desc: 'Regional sign letters' }
+            ].map(cat => (
+              <button key={cat.id} onClick={() => { setQuizCategory(cat.id); setCurrentSign(null); setQuizStarted(true); }} className="group bg-white p-8 rounded-3xl border-4 border-beige-300 hover:border-accent-green transition-all shadow-xl text-left flex flex-col items-center text-center">
+                <h2 className="text-2xl font-black text-dark-text mb-2">{cat.label}</h2>
+                <p className="text-dark-muted font-bold text-sm">{cat.desc}</p>
+                <div className="mt-6 flex items-center justify-center gap-2 text-accent-green font-black uppercase tracking-widest text-xs"><span>Start Quiz</span></div>
+              </button>
+            ))}
+          </div>
+          
+          <button onClick={() => setMode(null)} className="mt-12 px-8 py-4 bg-white border-4 border-beige-300 rounded-2xl font-black text-dark-text hover:border-accent-green hover:text-accent-green transition-all shadow-lg mx-auto block max-w-sm">
+            Back to mode selection
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!quizStarted) return null;
 
   const isTimerActive = mode === 'visual' || (mode === 'camera' && cameraReady);
   const timerColor = !isTimerActive ? 'bg-beige-300' : (timeLeft > 13 ? 'bg-accent-green' : timeLeft > 7 ? 'bg-yellow-500' : 'bg-red-500');
@@ -366,25 +414,25 @@ export default function QuizPage() {
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#D4CFC4]">
           {/* Left: Quiz title and question number */}
           <div className="flex items-center gap-3">
-            <h2 className="text-xl font-black tracking-tight">
+            <h2 className="text-xl font-black tracking-tight text-dark-text">
               {mode === 'camera' ? 'CAMERA MODE' : 'VISUAL QUIZ'}
             </h2>
-            <span className="bg-[#F5F0E8] border border-[#D4CFC4] rounded-full px-3 py-1 text-sm font-bold">
+            <span className="bg-white border-[3px] border-beige-300 rounded-[12px] px-2.5 py-1 text-xs font-black text-dark-text shadow-sm">
               Q{currentQuestionIndex + 1}/10
             </span>
           </div>
 
           {/* Right: Score + End Quiz — properly spaced */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 border border-gray-300 rounded-full px-4 py-2">
+            <div className="flex items-center gap-1.5 bg-white border-[3px] border-beige-300 rounded-xl px-3 py-1.5 shadow-sm">
               <span className="text-sm">🎯</span>
-              <span className="font-bold text-sm">{score} PTS</span>
+              <span className="font-black text-xs text-dark-text">{score} PTS</span>
             </div>
             <button
               onClick={() => setShowEndConfirm(true)}
-              className="flex items-center gap-2 border border-gray-300 rounded-full px-4 py-2 text-sm font-semibold hover:border-red-400 hover:text-red-500 transition-all"
+              className="flex items-center gap-1.5 bg-white border-[3px] border-beige-300 rounded-xl px-3 py-1.5 text-xs font-black text-dark-text hover:border-red-500 hover:text-red-500 hover:bg-red-50 transition-all shadow-sm group"
             >
-              ✕ End Quiz
+              <span className="group-hover:scale-125 transition-transform">✕</span> End Quiz
             </button>
           </div>
         </div>
@@ -405,11 +453,26 @@ export default function QuizPage() {
         <div className="flex-1 flex flex-col items-center justify-center pb-8 overflow-y-auto">
           {mode === 'visual' ? (
             <div className="w-full max-w-2xl flex flex-col items-center">
-              <div className="w-[260px] h-[260px] bg-dark-card rounded-3xl p-4 mb-8 shadow-2xl border-8 border-white flex items-center justify-center shrink-0">
-                <img src={currentSign?.src} alt="sign" className="w-full h-full object-contain"
-                  onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
-                />
-                <div className="hidden w-full h-full items-center justify-center text-white text-8xl font-black opacity-20">{currentSign?.word}</div>
+              <div className="mb-8 flex justify-center w-full">
+                <div className="relative w-[260px] h-[260px] bg-dark-card rounded-3xl p-4 shadow-2xl border-8 border-white flex items-center justify-center shrink-0 z-10">
+                  <img src={currentSign?.src} alt="sign" className="w-full h-full object-contain"
+                    onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+                  />
+                  <div className="hidden w-full h-full items-center justify-center text-white text-8xl font-black opacity-20">{currentSign?.word}</div>
+                  
+                  <AnimatePresence>
+                    {toast && (
+                      <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+                        className={`absolute left-full ml-6 top-1/2 -translate-y-1/2 w-max max-w-[200px] px-5 py-3 rounded-2xl shadow-xl border-4 z-[50] flex items-center gap-2 font-black text-base bg-white ${
+                          toast.type === 'success' ? 'border-accent-green text-accent-green' : toast.type === 'info' ? 'border-blue-500 text-blue-500' : 'border-red-500 text-red-500'
+                        }`}
+                      >
+                        {toast.type === 'success' ? <CheckCircle2 className="shrink-0" /> : toast.type === 'info' ? <Info className="shrink-0" /> : <XCircle className="shrink-0" />} 
+                        <span className="leading-tight text-left">{toast.msg}</span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-4 w-full">
                 {options.map((opt) => (
@@ -498,13 +561,14 @@ export default function QuizPage() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {toast && (
+        {(toast && mode === 'camera') && (
           <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }}
-            className={`fixed bottom-12 left-1/2 -translate-x-1/2 px-8 py-4 rounded-2xl shadow-2xl border-4 z-[150] flex items-center gap-3 font-black text-lg bg-white ${
+            className={`fixed bottom-12 left-1/2 -translate-x-1/2 w-max max-w-[90vw] px-8 py-4 rounded-2xl shadow-xl border-4 z-[150] flex flex-row items-center justify-center text-center gap-3 font-black text-lg bg-white ${
               toast.type === 'success' ? 'border-accent-green text-accent-green' : toast.type === 'info' ? 'border-blue-500 text-blue-500' : 'border-red-500 text-red-500'
             }`}
           >
-            {toast.type === 'success' ? <CheckCircle2 /> : toast.type === 'info' ? <Info /> : <XCircle />} {toast.msg}
+            {toast.type === 'success' ? <CheckCircle2 className="shrink-0" /> : toast.type === 'info' ? <Info className="shrink-0" /> : <XCircle className="shrink-0" />} 
+            <span>{toast.msg}</span>
           </motion.div>
         )}
       </AnimatePresence>

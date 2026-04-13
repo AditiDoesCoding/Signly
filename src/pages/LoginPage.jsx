@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { HandMetal } from 'lucide-react'
 
 export default function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false)
@@ -53,52 +54,49 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1E] flex items-center 
-                    justify-center px-4">
-      
-      {/* Background glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 
-                      bg-green-500/10 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="min-h-screen bg-[#F5F0E8] flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md"
       >
         {/* Logo */}
-        <div className="text-center mb-10">
-          <h1 className="text-5xl font-black text-white tracking-tighter mb-2">
-            Signly<span className="text-green-500">.</span>
-          </h1>
-          <p className="text-gray-400 text-sm">
+        <div className="text-center mb-6 flex flex-col items-center">
+          <Link to="/" className="flex flex-col items-center group">
+            <div className="bg-accent-green p-2.5 rounded-2xl shadow-lg shadow-accent-green/20 mb-3 inline-block group-hover:scale-105 transition-transform">
+              <HandMetal className="text-white" size={28} strokeWidth={3} />
+            </div>
+            <h1 className="text-4xl font-black text-dark-text tracking-tighter mb-1">
+              Signly<span className="text-accent-green">.</span>
+            </h1>
+          </Link>
+          <p className="text-dark-muted font-bold text-xs mt-1">
             Learn American Sign Language with AI
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-[#111827] rounded-3xl p-8 border 
-                        border-gray-800 shadow-2xl">
+        <div className="bg-white rounded-[32px] p-6 lg:p-8 border-4 border-beige-300 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-3 bg-accent-green"></div>
           
           {/* Tab toggle */}
-          <div className="flex bg-[#0A0F1E] rounded-2xl p-1 mb-8">
+          <div className="flex bg-beige-200 rounded-2xl p-1 mb-6 border border-beige-300 shadow-inner mt-2">
             <button
               onClick={() => { setIsSignUp(false); setError('') }}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-bold 
-                         transition-all ${
+              className={`flex-1 py-2 rounded-xl text-sm font-black transition-all ${
                 !isSignUp 
-                  ? 'bg-green-500 text-white shadow-lg' 
-                  : 'text-gray-400 hover:text-white'
+                  ? 'bg-white text-dark-text shadow-md border-[3px] border-beige-300' 
+                  : 'text-dark-muted hover:text-dark-text border-[3px] border-transparent'
               }`}
             >
               Login
             </button>
             <button
               onClick={() => { setIsSignUp(true); setError('') }}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-bold 
-                         transition-all ${
+              className={`flex-1 py-2 rounded-xl text-sm font-black transition-all ${
                 isSignUp 
-                  ? 'bg-green-500 text-white shadow-lg' 
-                  : 'text-gray-400 hover:text-white'
+                  ? 'bg-white text-dark-text shadow-md border-[3px] border-beige-300' 
+                  : 'text-dark-muted hover:text-dark-text border-[3px] border-transparent'
               }`}
             >
               Sign Up
@@ -109,44 +107,35 @@ export default function LoginPage() {
           <div className="space-y-4">
             {isSignUp && (
               <div>
-                <label className="text-xs font-bold text-gray-400 
-                                  tracking-widest mb-2 block">
-                  YOUR NAME
+                <label className="text-[10px] font-black text-dark-muted tracking-[0.2em] uppercase mb-1.5 block">
+                  Your Name
                 </label>
                 <input
                   type="text"
                   placeholder="John Doe"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full bg-[#0A0F1E] border border-gray-700 
-                             rounded-xl px-4 py-3 text-white text-sm 
-                             focus:outline-none focus:border-green-500 
-                             transition-colors placeholder-gray-600"
+                  className="w-full bg-white border-[3px] border-beige-300 rounded-xl px-4 py-2.5 text-dark-text text-sm font-bold focus:outline-none focus:border-accent-green transition-all shadow-sm placeholder:text-gray-400"
                 />
               </div>
             )}
 
             <div>
-              <label className="text-xs font-bold text-gray-400 
-                                tracking-widest mb-2 block">
-                EMAIL
+              <label className="text-[10px] font-black text-dark-muted tracking-[0.2em] uppercase mb-1.5 block">
+                Email Address
               </label>
               <input
                 type="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full bg-[#0A0F1E] border border-gray-700 
-                           rounded-xl px-4 py-3 text-white text-sm 
-                           focus:outline-none focus:border-green-500 
-                           transition-colors placeholder-gray-600"
+                className="w-full bg-white border-[3px] border-beige-300 rounded-xl px-4 py-2.5 text-dark-text text-sm font-bold focus:outline-none focus:border-accent-green transition-all shadow-sm placeholder:text-gray-400"
               />
             </div>
 
             <div>
-              <label className="text-xs font-bold text-gray-400 
-                                tracking-widest mb-2 block">
-                PASSWORD
+              <label className="text-[10px] font-black text-dark-muted tracking-[0.2em] uppercase mb-1.5 block">
+                Password
               </label>
               <input
                 type="password"
@@ -154,10 +143,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-                className="w-full bg-[#0A0F1E] border border-gray-700 
-                           rounded-xl px-4 py-3 text-white text-sm 
-                           focus:outline-none focus:border-green-500 
-                           transition-colors placeholder-gray-600"
+                className="w-full bg-white border-[3px] border-beige-300 rounded-xl px-4 py-2.5 text-dark-text text-sm font-bold focus:outline-none focus:border-accent-green transition-all shadow-sm placeholder:text-gray-400"
               />
             </div>
           </div>
@@ -167,7 +153,7 @@ export default function LoginPage() {
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-red-400 text-sm mt-4 text-center"
+              className="text-red-500 font-bold text-xs mt-3 text-center bg-red-50 py-2 rounded-xl border border-red-200"
             >
               {error}
             </motion.p>
@@ -176,10 +162,7 @@ export default function LoginPage() {
           {/* Submit */}
           <button
             onClick={handleSubmit}
-            className="w-full mt-6 py-4 bg-green-500 hover:bg-green-400 
-                       text-white font-black rounded-2xl transition-all 
-                       hover:scale-[1.02] active:scale-[0.98] shadow-lg 
-                       shadow-green-500/25 text-sm tracking-wide"
+            className="w-full mt-5 py-3.5 bg-accent-green text-white font-black rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-accent-green/20 text-sm tracking-wide border-b-4 border-green-600"
           >
             {isSignUp ? 'CREATE ACCOUNT' : 'LOGIN'}
           </button>
@@ -187,14 +170,13 @@ export default function LoginPage() {
           {/* Guest */}
           <button
             onClick={() => navigate('/')}
-            className="w-full mt-3 py-3 text-gray-500 text-sm 
-                       hover:text-gray-300 transition-colors"
+            className="w-full mt-3 py-2.5 text-dark-muted font-bold text-xs hover:text-dark-text hover:bg-beige-100 rounded-lg transition-colors"
           >
             Continue as guest →
           </button>
         </div>
 
-        <p className="text-center text-gray-600 text-xs mt-6">
+        <p className="text-center text-dark-muted font-bold text-[10px] mt-4">
           Your data stays on your device. We never store it online.
         </p>
       </motion.div>
