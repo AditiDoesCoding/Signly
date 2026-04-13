@@ -31,7 +31,6 @@ export default function HomePage() {
             whileHover={{ y: -8 }}
             className="bg-white p-10 rounded-[40px] border-4 border-beige-300 shadow-xl text-left hover:border-accent-green transition-all h-full flex flex-col"
           >
-            <div className="text-5xl mb-8">🇺🇸</div>
             <h3 className="text-4xl font-black text-dark-text mb-4">ASL Mastery</h3>
             <p className="text-dark-muted font-bold text-lg mb-10 flex-1">Standard American Sign Language. Learn A-Z, Numbers 1-25, and common words.</p>
             <Link to="/webcam" className="w-full py-4 bg-dark-card text-white text-center font-black rounded-2xl hover:bg-black transition-colors shadow-lg">
@@ -41,12 +40,11 @@ export default function HomePage() {
 
           <motion.div 
             whileHover={{ y: -8 }}
-            className="bg-white p-10 rounded-[40px] border-4 border-beige-300 shadow-xl text-left hover:border-orange-500 transition-all h-full flex flex-col"
+            className="bg-white p-10 rounded-[40px] border-4 border-beige-300 shadow-xl text-left hover:border-accent-green transition-all h-full flex flex-col"
           >
-            <div className="text-5xl mb-8">🇮🇳</div>
             <h3 className="text-4xl font-black text-dark-text mb-4">Marathi Signs</h3>
             <p className="text-dark-muted font-bold text-lg mb-10 flex-1">Regional signs for Maharashtra. Native alphabets and culturally relevant expressions.</p>
-            <Link to="/dictionary" className="w-full py-4 bg-white border-4 border-orange-500 text-orange-500 text-center font-black rounded-2xl hover:bg-orange-500 hover:text-white transition-all shadow-lg">
+            <Link to="/dictionary" className="w-full py-4 bg-dark-card text-white text-center font-black rounded-2xl hover:bg-black transition-colors shadow-lg">
               EXPLORE MARATHI
             </Link>
           </motion.div>

@@ -11,11 +11,11 @@ export default function DictionaryPage() {
   const [selectedCategory, setSelectedCategory] = useState('alphabet');
 
   const categories = [
-    { id: 'alphabet', label: '🔤 ASL Alphabet' },
-    { id: 'numbers', label: '🔢 ASL Numbers' },
-    { id: 'words', label: '🗣️ ASL Words' },
-    { id: 'marathi-alphabet', label: '🇮🇳 Marathi ABC' },
-    { id: 'marathi', label: '🍛 Marathi Words' },
+    { id: 'alphabet', label: 'ASL Alphabet' },
+    { id: 'numbers', label: 'ASL Numbers' },
+    { id: 'words', label: 'ASL Words' },
+    { id: 'marathi-alphabet', label: 'Marathi ABC' },
+    { id: 'marathi', label: 'Marathi Words' },
   ];
 
   const getCategoryCount = (categoryId) => signs.filter(s => s.category === categoryId).length;
