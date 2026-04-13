@@ -1,7 +1,6 @@
 import aslNumbers from './asl_numbers.json';
 import aslWords from './asl_words.json';
 import marathiAlphabet from './marathi_alphabet.json';
-import marathiWords from './marathi_words.json';
 
 const alphabetSigns = Array.from({ length: 26 }, (_, i) => {
   const letter = String.fromCharCode(65 + i);
@@ -104,23 +103,12 @@ const marathiAlphabetSigns = marathiAlphabet.map((item) => ({
   difficulty: item.difficulty || "easy"
 }));
 
-const marathiWordSigns = marathiWords.map((item) => ({
-  word: item.word,
-  category: "marathi",
-  src: item.videoSrc || null,
-  video: item.videoSrc ? item.videoSrc.split('/').pop() : null,
-  handShape: item.handShape || "Standard position",
-  description: item.description || "",
-  tip: item.tip || "Keep your wrist straight and hand steady.",
-  difficulty: item.difficulty || "easy"
-}));
 
 export const signs = [
   ...alphabetSigns,
   ...numberSigns,
   ...aslWordSigns,
-  ...marathiAlphabetSigns,
-  ...marathiWordSigns
+  ...marathiAlphabetSigns
 ].map((sign, index) => ({
   ...sign,
   id: index + 1

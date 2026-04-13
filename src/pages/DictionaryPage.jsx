@@ -15,7 +15,6 @@ export default function DictionaryPage() {
     { id: 'numbers', label: 'ASL Numbers' },
     { id: 'words', label: 'ASL Words' },
     { id: 'marathi-alphabet', label: 'Marathi ABC' },
-    { id: 'marathi', label: 'Marathi Words' },
   ];
 
   const getCategoryCount = (categoryId) => signs.filter(s => s.category === categoryId).length;
