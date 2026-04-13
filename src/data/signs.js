@@ -87,7 +87,7 @@ const aslWordSigns = aslWords.map((item) => ({
   word: item.word,
   category: "words",
   src: item.videoSrc || null,
-  video: item.videoSrc ? item.videoSrc.split('/').pop() : null,
+  video: null,
   handShape: item.handShape || "Standard position",
   description: item.description || "",
   tip: item.tip || "Keep your wrist straight and hand steady.",
