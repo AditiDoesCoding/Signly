@@ -1,14 +1,14 @@
-import { classifyLandmarks, getTopCandidates } from '../utils/landmarkClassifier'
+import { classifyLandmarks, getTopCandidates as getRawTopCandidates } from '../utils/landmarkClassifier'
 import { useRef } from 'react'
 
 const useGestureClassifier = () => {
   const historyRef = useRef([])
 
-  const classify = (landmarks) => {
+  const classify = (landmarks, allowedKeys = null) => {
     if (!landmarks || landmarks.length < 21)
       return { letter: null, confidence: 0 }
 
-    const result = classifyLandmarks(landmarks)
+    const result = classifyLandmarks(landmarks, allowedKeys)
     if (!result?.letter) return { letter: null, confidence: 0 }
 
     historyRef.current.push(result.letter)
@@ -18,11 +18,15 @@ const useGestureClassifier = () => {
     const counts = {}
     historyRef.current.forEach(l => counts[l] = (counts[l] || 0) + 1)
     
-    // Require only 2 matching frames out of last 4 instead of 3/5
+    // Require only 2 matching frames out of last 4
     const stable = Object.entries(counts).find(([, c]) => c >= 2)
 
     if (!stable) return { letter: null, confidence: isNaN(result.confidence) ? 0 : result.confidence }
     return { letter: stable[0], confidence: isNaN(result.confidence) ? 0 : result.confidence }
+  }
+
+  const getTopCandidates = (landmarks, allowedKeys = null) => {
+    return getRawTopCandidates(landmarks, allowedKeys)
   }
 
   return { classify, getTopCandidates }

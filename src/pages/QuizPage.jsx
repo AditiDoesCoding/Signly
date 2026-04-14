@@ -3,10 +3,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { signs } from '../data/signs';
 import { useQuizStore } from '../store/useQuizStore';
 import { useNavigate } from 'react-router-dom';
-import { Brain, Camera, ArrowRight, Timer, CheckCircle2, XCircle, X, Info } from 'lucide-react';
+import { Brain, Camera, ArrowRight, Timer, CheckCircle2, XCircle, X, Info, SkipForward } from 'lucide-react';
 import useMediaPipe from '../hooks/useMediaPipe';
 import { useGestureClassifier } from '../hooks/useGestureClassifier';
 import WebcamFeed from '../components/WebcamFeed';
+
+// Allowed keys per quiz category for AI filtering
+const CATEGORY_ALLOWED_KEYS = {
+  'alphabet': ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'],
+  'numbers': ['1','2','3','4','5','6','7','8','9','10'],
+}
 
 export default function QuizPage() {
   const navigate = useNavigate();
@@ -48,7 +54,12 @@ export default function QuizPage() {
     currentSignRef.current = currentSign
   }, [currentSign])
 
-  // Camera hooks
+  // Compute allowed keys for current quiz category
+  const allowedKeys = quizCategory ? (CATEGORY_ALLOWED_KEYS[quizCategory] ?? null) : null;
+
+  // Camera hooks — only enable AI for supported categories
+  const isCameraAiSupported = mode === 'camera' && quizStarted && (quizCategory === 'alphabet' || quizCategory === 'numbers');
+
   const { videoRef, canvasRef, isLoading, error } = useMediaPipe({
     enabled: mode === 'camera' && quizStarted,
     onResult: (landmarks) => {
@@ -58,7 +69,8 @@ export default function QuizPage() {
         setConfidence(0);
         return;
       }
-      const result = classify(landmarks);
+      // Only classify with keys matching the selected category
+      const result = classify(landmarks, allowedKeys);
       
       const safeLetter = result?.letter ?? null;
       const safeConf = isNaN(result?.confidence) ? 0 : result.confidence;
@@ -66,7 +78,7 @@ export default function QuizPage() {
       setDetectedLetter(safeLetter);
       setConfidence(Math.round(safeConf * 100));
 
-      const target = currentSignRef.current?.word?.toUpperCase();
+      const target = currentSignRef.current?.word?.toString().toUpperCase();
 
       const checkDetection = (safeLetter, safeConf) => {
         if (!safeLetter || !target) return
@@ -110,10 +122,10 @@ export default function QuizPage() {
     setScore(prev => prev + points)
     setCorrectCount(prev => (prev || 0) + 1)
     
-    setIsMatch(true)  // ← show tick only on correct answer
+    setIsMatch(true)  // show tick only on correct answer
 
     setTimeout(() => {
-      setIsMatch(false)  // ← hide tick before moving to next question
+      setIsMatch(false)  // hide tick before moving to next question
       nextQuestion()
     }, 1500)
   }
@@ -133,7 +145,7 @@ export default function QuizPage() {
     
     // Reset for next question
     setAnswerLocked(false)
-    setIsMatch(false)  // ← always clear on question change
+    setIsMatch(false)
     setCurrentQuestionIndex(nextIndex);
     setHasAnswered(false);
     setSelectedAnswer(null);
@@ -145,15 +157,30 @@ export default function QuizPage() {
   const handleTimeUp = () => {
     if (answerLocked) return
     setAnswerLocked(true)
-    setIsMatch(false)          // ← clear green tick immediately
-    setDetectedLetter(null)    // ← clear detected letter
-    setConfidence(0)           // ← clear confidence
-    detectionHistoryRef.current = []  // ← clear history
-    setToast({ type: 'error', msg: "Time's up!" });
+    setIsMatch(false)
+    setDetectedLetter(null)
+    setConfidence(0)
+    detectionHistoryRef.current = []
+    setToast({ type: 'error', msg: "⏱ Time's Up!" });
     answerQuestion(false, 0);
     setTimeout(() => {
       nextQuestion()
     }, 1500)
+  };
+
+  // Skip question — counts as wrong, no score change, advances
+  const handleSkip = () => {
+    if (answerLocked) return
+    setAnswerLocked(true)
+    setIsMatch(false)
+    setDetectedLetter(null)
+    setConfidence(0)
+    detectionHistoryRef.current = []
+    setToast({ type: 'skip', msg: "Skipped — marked as wrong" });
+    answerQuestion(false, 0);
+    setTimeout(() => {
+      nextQuestion()
+    }, 1200)
   };
 
   useEffect(() => {
@@ -248,17 +275,17 @@ export default function QuizPage() {
         pointsEarned = 15;
       }
       setScore(prev => prev + pointsEarned);
-      setToast({ type: 'success', msg: `Correct! +${pointsEarned}pts` });
+      setToast({ type: 'success', msg: `✓ Correct! +${pointsEarned}pts` });
     } else if (isOCConfusion) {
-      isCorrect = true; // Still advance
-      pointsEarned = 7; // ~50% credit
+      isCorrect = true;
+      pointsEarned = 7;
       setScore(prev => prev + pointsEarned);
       setToast({ type: 'info', msg: "Close! O and C are similar — try closing your hand more for O" });
     } else {
       setHasAnswered(true);
       setAnswerLocked(true);
       setSelectedAnswer(option);
-      setToast({ type: 'error', msg: "Wrong!" });
+      setToast({ type: 'error', msg: "✗ Wrong!" });
       answerQuestion(false, 0);
       setTimeout(nextQuestion, 2000);
       return;
@@ -371,19 +398,29 @@ export default function QuizPage() {
   }
 
   if (mode && !quizCategory) {
+    // For camera mode, only show AI-supported categories
+    const categories = mode === 'camera'
+      ? [
+          { id: 'alphabet', label: 'ASL Alphabet', desc: 'A-Z Finger spelling', badge: null },
+          { id: 'numbers', label: 'ASL Numbers', desc: 'Numbers 1-10', badge: null },
+        ]
+      : [
+          { id: 'alphabet', label: 'ASL Alphabet', desc: 'A-Z Finger spelling' },
+          { id: 'numbers', label: 'ASL Numbers', desc: 'Numbers 1-25' },
+          { id: 'words', label: 'ASL Words', desc: 'Common everyday signs' },
+          { id: 'marathi-alphabet', label: 'Marathi ABC', desc: 'Regional sign letters' },
+        ];
+
     return (
       <div className="min-h-[calc(100vh-64px)] bg-[#F5F0E8] flex items-center justify-center p-6">
         <div className="max-w-[1200px] w-full text-center">
           <h1 className="text-5xl font-black text-dark-text mb-4 tracking-tighter">Select <span className="text-accent-green">Category.</span></h1>
-          <p className="text-dark-muted mb-12 text-xl font-bold">What would you like to be quizzed on?</p>
+          <p className="text-dark-muted mb-12 text-xl font-bold">
+            {mode === 'camera' ? 'AI detection is available for ASL only.' : 'What would you like to be quizzed on?'}
+          </p>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-            {[
-              { id: 'alphabet', label: 'ASL Alphabet', desc: 'A-Z Finger spelling' },
-              { id: 'numbers', label: 'ASL Numbers', desc: 'Numbers 1-25' },
-              { id: 'words', label: 'ASL Words', desc: 'Common everyday signs' },
-              { id: 'marathi-alphabet', label: 'Marathi ABC', desc: 'Regional sign letters' }
-            ].map(cat => (
+          <div className={`grid grid-cols-1 sm:grid-cols-2 ${mode === 'camera' ? 'max-w-2xl' : 'lg:grid-cols-4 max-w-5xl'} gap-6 mx-auto`}>
+            {categories.map(cat => (
               <button key={cat.id} onClick={() => { setQuizCategory(cat.id); setCurrentSign(null); setQuizStarted(true); }} className="group bg-white p-8 rounded-3xl border-4 border-beige-300 hover:border-accent-green transition-all shadow-xl text-left flex flex-col items-center text-center">
                 <h2 className="text-2xl font-black text-dark-text mb-2">{cat.label}</h2>
                 <p className="text-dark-muted font-bold text-sm">{cat.desc}</p>
@@ -422,12 +459,20 @@ export default function QuizPage() {
             </span>
           </div>
 
-          {/* Right: Score + End Quiz — properly spaced */}
-          <div className="flex items-center gap-3">
+          {/* Right: Score + Skip + End Quiz */}
+          <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 bg-white border-[3px] border-beige-300 rounded-xl px-3 py-1.5 shadow-sm">
               <span className="text-sm">🎯</span>
               <span className="font-black text-xs text-dark-text">{score} PTS</span>
             </div>
+            {/* Skip button */}
+            <button
+              onClick={handleSkip}
+              disabled={answerLocked}
+              className="flex items-center gap-1.5 bg-white border-[3px] border-beige-300 rounded-xl px-3 py-1.5 text-xs font-black text-dark-muted hover:border-yellow-500 hover:text-yellow-600 hover:bg-yellow-50 transition-all shadow-sm group disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <SkipForward size={13} className="group-hover:scale-110 transition-transform" /> Skip
+            </button>
             <button
               onClick={() => setShowEndConfirm(true)}
               className="flex items-center gap-1.5 bg-white border-[3px] border-beige-300 rounded-xl px-3 py-1.5 text-xs font-black text-dark-text hover:border-red-500 hover:text-red-500 hover:bg-red-50 transition-all shadow-sm group"
@@ -459,19 +504,6 @@ export default function QuizPage() {
                     onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
                   />
                   <div className="hidden w-full h-full items-center justify-center text-white text-8xl font-black opacity-20">{currentSign?.word}</div>
-                  
-                  <AnimatePresence>
-                    {toast && (
-                      <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
-                        className={`absolute left-full ml-6 top-1/2 -translate-y-1/2 w-max max-w-[200px] px-5 py-3 rounded-2xl shadow-xl border-4 z-[50] flex items-center gap-2 font-black text-base bg-white ${
-                          toast.type === 'success' ? 'border-accent-green text-accent-green' : toast.type === 'info' ? 'border-blue-500 text-blue-500' : 'border-red-500 text-red-500'
-                        }`}
-                      >
-                        {toast.type === 'success' ? <CheckCircle2 className="shrink-0" /> : toast.type === 'info' ? <Info className="shrink-0" /> : <XCircle className="shrink-0" />} 
-                        <span className="leading-tight text-left">{toast.msg}</span>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4 w-full">
@@ -560,15 +592,28 @@ export default function QuizPage() {
         )}
       </AnimatePresence>
 
+      {/* Centered Toast Overlay — shown in ALL modes */}
       <AnimatePresence>
-        {(toast && mode === 'camera') && (
-          <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }}
-            className={`fixed bottom-12 left-1/2 -translate-x-1/2 w-max max-w-[90vw] px-8 py-4 rounded-2xl shadow-xl border-4 z-[150] flex flex-row items-center justify-center text-center gap-3 font-black text-lg bg-white ${
-              toast.type === 'success' ? 'border-accent-green text-accent-green' : toast.type === 'info' ? 'border-blue-500 text-blue-500' : 'border-red-500 text-red-500'
-            }`}
+        {toast && (
+          <motion.div
+            key={toast.msg}
+            initial={{ opacity: 0, scale: 0.85, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 20 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[150]
+              px-8 py-5 rounded-2xl shadow-2xl border-4 flex items-center gap-3 font-black text-lg bg-white
+              ${toast.type === 'success' ? 'border-accent-green text-accent-green'
+                : toast.type === 'info' ? 'border-blue-500 text-blue-500'
+                : toast.type === 'skip' ? 'border-yellow-500 text-yellow-600'
+                : 'border-red-500 text-red-500'
+              }`}
           >
-            {toast.type === 'success' ? <CheckCircle2 className="shrink-0" /> : toast.type === 'info' ? <Info className="shrink-0" /> : <XCircle className="shrink-0" />} 
-            <span>{toast.msg}</span>
+            {toast.type === 'success' ? <CheckCircle2 className="shrink-0" size={28} />
+              : toast.type === 'info' ? <Info className="shrink-0" size={28} />
+              : toast.type === 'skip' ? <SkipForward className="shrink-0" size={28} />
+              : <XCircle className="shrink-0" size={28} />}
+            <span className="leading-tight">{toast.msg}</span>
           </motion.div>
         )}
       </AnimatePresence>

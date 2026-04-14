@@ -3,7 +3,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { signs } from '../data/signs';
 import useMediaPipe from '../hooks/useMediaPipe';
 import { useGestureClassifier } from '../hooks/useGestureClassifier';
-import { CheckCircle2, Trophy, Flame, HandMetal } from 'lucide-react';
+import { CheckCircle2, Trophy, Flame, HandMetal, BrainCircuit } from 'lucide-react';
+
+// Allowed keys per practice mode
+const ALLOWED_KEYS = {
+  alphabet: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'],
+  numbers: ['1','2','3','4','5','6','7','8','9','10'],
+}
 
 export default function WebcamPage() {
   const [practiceMode, setPracticeMode] = useState('alphabet')
@@ -22,15 +28,15 @@ export default function WebcamPage() {
 
   useEffect(() => { practiceModeRef.current = practiceMode }, [practiceMode])
 
+  const isAiSupported = practiceMode === 'alphabet' || practiceMode === 'numbers'
+
   const alphabetSigns = signs.filter(s => s.category === 'alphabet')
   const numberSigns = signs.filter(s => s.category === 'numbers')
-  const wordSigns = signs.filter(s => s.category === 'words')
   const marathiAlphabetSigns = signs.filter(s => s.category === 'marathi-alphabet')
   
   const practiceSigns = 
     practiceMode === 'alphabet' ? alphabetSigns : 
     practiceMode === 'numbers' ? numberSigns : 
-    practiceMode === 'words' ? wordSigns : 
     marathiAlphabetSigns
   
   const currentSign = practiceSigns[letterIndex]
@@ -42,8 +48,10 @@ export default function WebcamPage() {
 
   const { classify, getTopCandidates } = useGestureClassifier()
 
+  const allowedKeys = ALLOWED_KEYS[practiceMode] ?? null
+
   const { videoRef, canvasRef, isLoading, error } = useMediaPipe({
-    enabled: true,
+    enabled: isAiSupported,
     onResult: (landmarks) => {
       if (!landmarks) {
         setDetectedLetter(null)
@@ -53,8 +61,8 @@ export default function WebcamPage() {
         return
       }
 
-      setTopCandidates(getTopCandidates(landmarks))
-      const result = classify(landmarks)
+      setTopCandidates(getTopCandidates(landmarks, allowedKeys))
+      const result = classify(landmarks, allowedKeys)
       const safeLetter = result?.letter ?? null
       const safeConf = isNaN(result?.confidence) ? 0 : result.confidence
 
@@ -109,12 +117,11 @@ export default function WebcamPage() {
             {[
               { id: 'alphabet', label: 'ASL Alphabet' },
               { id: 'numbers', label: 'ASL Numbers' },
-              { id: 'words', label: 'ASL Words' },
               { id: 'marathi-alphabet', label: 'Marathi ABC' }
             ].map(cat => (
               <button
                 key={cat.id}
-                onClick={() => { setPracticeMode(cat.id); setLetterIndex(0); }}
+                onClick={() => { setPracticeMode(cat.id); setLetterIndex(0); setDetectedLetter(null); setConfidence(0); setIsMatch(false); setTopCandidates([]); }}
                 className={`px-4 py-2 rounded-xl text-[10px] font-black tracking-widest uppercase transition-all ${
                   practiceMode === cat.id
                     ? 'bg-accent-green text-white shadow-lg'
@@ -219,73 +226,109 @@ export default function WebcamPage() {
 
         {/* RIGHT PANEL */}
         <div className="flex flex-col gap-5">
-          <div className="relative rounded-[32px] overflow-hidden bg-black border-4 border-beige-300 shadow-xl aspect-[4/3] group">
-            {isLoading && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-beige-100 z-30">
-                <div className="w-12 h-12 border-4 border-accent-green border-t-transparent rounded-full animate-spin mb-4" />
-                <p className="text-[10px] font-black text-dark-muted tracking-widest">LOADING AI...</p>
-              </div>
-            )}
-            
-            <video
-              ref={videoRef}
-              className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-              style={{ transform: 'scaleX(-1)' }}
-            />
-            <canvas
-              ref={canvasRef}
-              className="absolute inset-0 w-full h-full z-10 pointer-events-none"
-              style={{ transform: 'scaleX(-1)' }}
-            />
 
-            <AnimatePresence>
-              {isMatch && (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 z-20 flex items-center justify-center bg-accent-green/10 backdrop-blur-sm"
-                >
-                  <div className="bg-white p-8 rounded-full shadow-2xl">
-                    <CheckCircle2 size={80} className="text-accent-green" />
+          {/* AI Camera or Disabled State */}
+          {isAiSupported ? (
+            <>
+              <div className="relative rounded-[32px] overflow-hidden bg-black border-4 border-beige-300 shadow-xl aspect-[4/3] group">
+                {isLoading && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-beige-100 z-30">
+                    <div className="w-12 h-12 border-4 border-accent-green border-t-transparent rounded-full animate-spin mb-4" />
+                    <p className="text-[10px] font-black text-dark-muted tracking-widest">LOADING AI...</p>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                )}
+                
+                <video
+                  ref={videoRef}
+                  className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+                  style={{ transform: 'scaleX(-1)' }}
+                />
+                <canvas
+                  ref={canvasRef}
+                  className="absolute inset-0 w-full h-full z-10 pointer-events-none"
+                  style={{ transform: 'scaleX(-1)' }}
+                />
 
-            <div className="absolute bottom-4 left-4 right-4 z-20">
-              <div className="bg-white/90 backdrop-blur-md border border-beige-300 rounded-2xl p-4 flex items-center gap-4 shadow-xl">
-                <div className="w-16 h-16 bg-beige-100 rounded-xl flex items-center justify-center border border-beige-200 shrink-0">
-                  <span className="text-4xl font-black text-dark-text">{detectedLetter || "—"}</span>
-                </div>
-                <div className="flex-1 space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-black text-dark-muted uppercase tracking-widest">AI Confidence</span>
-                    <span className="text-sm font-black text-dark-text">{isNaN(confidence) ? 0 : confidence}%</span>
-                  </div>
-                  <div className="h-2 bg-beige-200 rounded-full overflow-hidden">
+                <AnimatePresence>
+                  {isMatch && (
                     <motion.div 
-                      animate={{ width: `${isNaN(confidence) ? 0 : confidence}%` }}
-                      className={`h-full ${confidence >= 60 ? 'bg-accent-green' : 'bg-orange-500'}`}
-                    />
+                      initial={{ opacity: 0, scale: 0.5 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="absolute inset-0 z-20 flex items-center justify-center bg-accent-green/10 backdrop-blur-sm"
+                    >
+                      <div className="bg-white p-8 rounded-full shadow-2xl">
+                        <CheckCircle2 size={80} className="text-accent-green" />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="absolute bottom-4 left-4 right-4 z-20">
+                  <div className="bg-white/90 backdrop-blur-md border border-beige-300 rounded-2xl p-4 flex items-center gap-4 shadow-xl">
+                    <div className="w-16 h-16 bg-beige-100 rounded-xl flex items-center justify-center border border-beige-200 shrink-0">
+                      <span className="text-4xl font-black text-dark-text">{detectedLetter || "—"}</span>
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[10px] font-black text-dark-muted uppercase tracking-widest">AI Confidence</span>
+                        <span className="text-sm font-black text-dark-text">{isNaN(confidence) ? 0 : confidence}%</span>
+                      </div>
+                      <div className="h-2 bg-beige-200 rounded-full overflow-hidden">
+                        <motion.div 
+                          animate={{ width: `${isNaN(confidence) ? 0 : confidence}%` }}
+                          className={`h-full ${confidence >= 60 ? 'bg-accent-green' : 'bg-orange-500'}`}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <div className="bg-white border-4 border-beige-300 rounded-[24px] p-5 shadow-sm">
-            <p className="text-[10px] font-black text-dark-muted uppercase tracking-widest mb-3">Neural Candidates</p>
-            <div className="flex flex-wrap gap-2">
-              {topCandidates.length > 0 ? topCandidates.map((c, i) => (
-                <span key={i} className="px-3 py-1 bg-beige-100 border border-beige-200 rounded-md text-[10px] font-bold text-dark-muted uppercase">
-                  {c}
-                </span>
-              )) : (
-                <p className="text-xs text-dark-muted font-bold italic">Detecting gestures...</p>
-              )}
+              <div className="bg-white border-4 border-beige-300 rounded-[24px] p-5 shadow-sm">
+                <p className="text-[10px] font-black text-dark-muted uppercase tracking-widest mb-3">Neural Candidates</p>
+                <div className="flex flex-wrap gap-2">
+                  {topCandidates.length > 0 ? topCandidates.map((c, i) => (
+                    <span key={i} className="px-3 py-1 bg-beige-100 border border-beige-200 rounded-md text-[10px] font-bold text-dark-muted uppercase">
+                      {c}
+                    </span>
+                  )) : (
+                    <p className="text-xs text-dark-muted font-bold italic">Detecting gestures...</p>
+                  )}
+                </div>
+              </div>
+            </>
+          ) : (
+            /* Marathi — AI not available */
+            <div className="rounded-[32px] border-4 border-beige-300 bg-white shadow-xl p-10 flex flex-col items-center justify-center text-center gap-6 min-h-[340px]">
+              <div className="w-20 h-20 bg-beige-100 border-2 border-dashed border-beige-300 rounded-full flex items-center justify-center">
+                <BrainCircuit size={40} className="text-dark-muted/40" />
+              </div>
+              <div>
+                <h3 className="text-xl font-black text-dark-text mb-2">AI Detection Unavailable</h3>
+                <p className="text-dark-muted font-bold text-sm leading-relaxed max-w-xs mx-auto">
+                  AI-powered sign detection is currently available for <span className="text-accent-green">ASL Alphabet</span> and <span className="text-accent-green">ASL Numbers</span> only.
+                </p>
+                <p className="text-dark-muted/60 text-xs font-bold mt-3 uppercase tracking-widest">
+                  Marathi ISL detection — Coming Soon
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => { setPracticeMode('alphabet'); setLetterIndex(0); }}
+                  className="px-5 py-2.5 bg-accent-green text-white text-[10px] font-black tracking-widest rounded-xl shadow-md hover:scale-105 transition-all"
+                >
+                  Switch to ASL
+                </button>
+                <button
+                  onClick={() => { setPracticeMode('numbers'); setLetterIndex(0); }}
+                  className="px-5 py-2.5 bg-white border-2 border-beige-300 text-dark-muted text-[10px] font-black tracking-widest rounded-xl hover:border-accent-green hover:text-accent-green transition-all"
+                >
+                  Try Numbers
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
       </main>

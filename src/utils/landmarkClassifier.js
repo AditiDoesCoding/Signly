@@ -1,4 +1,4 @@
-export const classifyLandmarks = (landmarks) => {
+export const classifyLandmarks = (landmarks, allowedKeys = null) => {
   if (!landmarks || landmarks.length < 21)
     return { letter: null, confidence: 0 }
 
@@ -11,7 +11,7 @@ export const classifyLandmarks = (landmarks) => {
 
   const lm = normalizeLandmarks(mirrored)  // use mirrored landmarks
 
-  const scores = {
+  const allScores = {
     A: scoreA(lm), B: scoreB(lm), C: scoreC(lm), D: scoreD(lm),
     E: scoreE(lm), F: scoreF(lm), G: scoreG(lm), H: scoreH(lm),
     I: scoreI(lm), J: scoreJ(lm), K: scoreK(lm), L: scoreL(lm), 
@@ -23,6 +23,11 @@ export const classifyLandmarks = (landmarks) => {
     '5': score5(lm), '6': score6(lm), '7': score7(lm), '8': score8(lm),
     '9': score9(lm), '10': score10(lm),
   }
+
+  // Filter to only allowed symbols if a category filter is provided
+  const scores = allowedKeys
+    ? Object.fromEntries(Object.entries(allScores).filter(([k]) => allowedKeys.includes(k)))
+    : allScores
 
   const best = Object.entries(scores)
     .filter(([, v]) => typeof v === 'number' && !isNaN(v) && isFinite(v))
@@ -56,11 +61,11 @@ export const classifyLandmarks = (landmarks) => {
   return { letter: best[0], confidence: parseFloat(best[1].toFixed(2)) }
 }
 
-export const getTopCandidates = (landmarks) => {
+export const getTopCandidates = (landmarks, allowedKeys = null) => {
   if (!landmarks || landmarks.length < 21) return []
   const mirrored = landmarks.map(lm => ({ ...lm, x: 1 - lm.x }))
   const lm = normalizeLandmarks(mirrored)
-  const scores = {
+  const allScores = {
     A: scoreA(lm), B: scoreB(lm), C: scoreC(lm), D: scoreD(lm),
     E: scoreE(lm), F: scoreF(lm), G: scoreG(lm), H: scoreH(lm),
     I: scoreI(lm), J: scoreJ(lm), K: scoreK(lm), L: scoreL(lm), 
@@ -72,6 +77,9 @@ export const getTopCandidates = (landmarks) => {
     '5': score5(lm), '6': score6(lm), '7': score7(lm), '8': score8(lm),
     '9': score9(lm), '10': score10(lm),
   }
+  const scores = allowedKeys
+    ? Object.fromEntries(Object.entries(allScores).filter(([k]) => allowedKeys.includes(k)))
+    : allScores
   return Object.entries(scores)
     .filter(([, v]) => !isNaN(v) && v > 0.3)
     .sort((a, b) => b[1] - a[1])
