@@ -43,6 +43,7 @@ export default function QuizPage() {
   const [confidence, setConfidence] = useState(0);
 
   const detectionHistoryRef = useRef([]);
+  const targetFrameStreakRef = useRef(0);
   const currentSignRef = useRef(null);
 
   const { classify } = useGestureClassifier();
@@ -90,13 +91,16 @@ export default function QuizPage() {
         if (detectionHistoryRef.current.length > 5)
           detectionHistoryRef.current.shift()
 
-        const last3 = detectionHistoryRef.current.slice(-3)
-        const allSame = last3.length === 3 && 
-          last3.every(l => l === safeLetter)
+        const isTargetNow = safeLetter === target && safeConf >= 0.48
+        if (isTargetNow) {
+          targetFrameStreakRef.current += 1
+        } else {
+          targetFrameStreakRef.current = 0
+        }
 
-        if (allSame && 
-            safeLetter === target && 
-            safeConf >= 0.55) {
+        // Require stable target detection across multiple frames
+        if (targetFrameStreakRef.current >= 3) {
+          targetFrameStreakRef.current = 0
           handleCorrectAnswer()
         }
       }
@@ -151,6 +155,7 @@ export default function QuizPage() {
     setSelectedAnswer(null);
     setTimeLeft(20);
     detectionHistoryRef.current = []
+    targetFrameStreakRef.current = 0
     startNextQuestion();
   };
 
@@ -161,6 +166,7 @@ export default function QuizPage() {
     setDetectedLetter(null)
     setConfidence(0)
     detectionHistoryRef.current = []
+    targetFrameStreakRef.current = 0
     setToast({ type: 'error', msg: "⏱ Time's Up!" });
     answerQuestion(false, 0);
     setTimeout(() => {
@@ -176,6 +182,7 @@ export default function QuizPage() {
     setDetectedLetter(null)
     setConfidence(0)
     detectionHistoryRef.current = []
+    targetFrameStreakRef.current = 0
     setToast({ type: 'skip', msg: "Skipped — marked as wrong" });
     answerQuestion(false, 0);
     setTimeout(() => {
@@ -205,6 +212,7 @@ export default function QuizPage() {
   // Reset detectionHistoryRef when question changes
   useEffect(() => {
     detectionHistoryRef.current = [];
+    targetFrameStreakRef.current = 0;
   }, [currentQuestionIndex]);
 
   // Cleanup camera when complete

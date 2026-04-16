@@ -4,6 +4,7 @@ import { signs } from '../data/signs';
 import useMediaPipe from '../hooks/useMediaPipe';
 import { useGestureClassifier } from '../hooks/useGestureClassifier';
 import { CheckCircle2, Trophy, Flame, HandMetal, BrainCircuit } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 
 // Allowed keys per practice mode
 const ALLOWED_KEYS = {
@@ -12,6 +13,7 @@ const ALLOWED_KEYS = {
 }
 
 export default function WebcamPage() {
+  const [searchParams] = useSearchParams()
   const [practiceMode, setPracticeMode] = useState('alphabet')
   const [letterIndex, setLetterIndex] = useState(0)
   const [score, setScore] = useState(0)
@@ -25,6 +27,7 @@ export default function WebcamPage() {
   const practiceModeRef = useRef(practiceMode)
   const currentLetterRef = useRef('A')
   const matchLockRef = useRef(false)
+  const targetFrameStreakRef = useRef(0)
 
   useEffect(() => { practiceModeRef.current = practiceMode }, [practiceMode])
 
@@ -41,6 +44,22 @@ export default function WebcamPage() {
   
   const currentSign = practiceSigns[letterIndex]
   const currentLetter = practiceSigns[letterIndex]?.word ?? 'A'
+
+  useEffect(() => {
+    const requestedMode = searchParams.get('mode')
+    const validModes = ['alphabet', 'numbers', 'marathi-alphabet']
+
+    if (requestedMode && validModes.includes(requestedMode)) {
+      // Marathi mode is temporarily hidden in UI; fall back to alphabet if requested directly.
+      const safeMode = requestedMode === 'marathi-alphabet' ? 'alphabet' : requestedMode
+      setPracticeMode(safeMode)
+      setLetterIndex(0)
+      setDetectedLetter(null)
+      setConfidence(0)
+      setIsMatch(false)
+      setTopCandidates([])
+    }
+  }, [searchParams])
 
   useEffect(() => {
     currentLetterRef.current = currentLetter
@@ -71,12 +90,21 @@ export default function WebcamPage() {
 
       const matched = safeLetter &&
         safeLetter.toUpperCase() === currentLetterRef.current?.toUpperCase() &&
-        safeConf >= 0.55
+        safeConf >= 0.48
 
-      setIsMatch(!!matched)
+      if (matched) {
+        targetFrameStreakRef.current += 1
+      } else {
+        targetFrameStreakRef.current = 0
+      }
 
-      if (matched && !matchLockRef.current) {
+      const hasStableMatch = targetFrameStreakRef.current >= 3
+
+      setIsMatch(hasStableMatch)
+
+      if (hasStableMatch && !matchLockRef.current) {
         matchLockRef.current = true
+        targetFrameStreakRef.current = 0
         setScore(prev => prev + 1)
         setStreak(prev => prev + 1)
         setTimeout(() => {
@@ -90,11 +118,13 @@ export default function WebcamPage() {
 
   const handleNext = () => {
     const maxIndex = practiceSigns.length
+    targetFrameStreakRef.current = 0
     setLetterIndex(i => (i + 1) % maxIndex)
   }
 
   const handlePrev = () => {
     const maxIndex = practiceSigns.length
+    targetFrameStreakRef.current = 0
     setLetterIndex(i => (i - 1 + maxIndex) % maxIndex)
   }
 
@@ -117,7 +147,7 @@ export default function WebcamPage() {
             {[
               { id: 'alphabet', label: 'ASL Alphabet' },
               { id: 'numbers', label: 'ASL Numbers' },
-              { id: 'marathi-alphabet', label: 'Marathi ABC' }
+              // { id: 'marathi-alphabet', label: 'Marathi ABC' }
             ].map(cat => (
               <button
                 key={cat.id}
@@ -313,6 +343,11 @@ export default function WebcamPage() {
                   Marathi ISL detection — Coming Soon
                 </p>
               </div>
+              <div className="max-w-sm bg-beige-100 border border-beige-300 rounded-2xl px-5 py-4">
+                <p className="text-dark-text text-sm font-bold leading-relaxed">
+                  Want to learn Marathi letters properly? Use the visual dictionary first, then come back here for ASL camera practice.
+                </p>
+              </div>
               <div className="flex gap-3">
                 <button
                   onClick={() => { setPracticeMode('alphabet'); setLetterIndex(0); }}
@@ -327,6 +362,12 @@ export default function WebcamPage() {
                   Try Numbers
                 </button>
               </div>
+              <Link
+                to="/dictionary?category=marathi-alphabet"
+                className="text-xs font-black uppercase tracking-widest text-accent-green hover:underline"
+              >
+                Open Marathi Dictionary
+              </Link>
             </div>
           )}
         </div>

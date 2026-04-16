@@ -3,19 +3,33 @@ import SearchBar from '../components/SearchBar';
 import SignCard from '../components/SignCard';
 import { signs } from '../data/signs';
 import { useDictionaryStore } from '../store/useDictionaryStore';
-import { BookOpen, Filter } from 'lucide-react';
-import { useState } from 'react';
+import { BookOpen } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 export default function DictionaryPage() {
-  const { searchQuery } = useDictionaryStore();
+  const { searchQuery, setSearchQuery } = useDictionaryStore();
   const [selectedCategory, setSelectedCategory] = useState('alphabet');
+  const [searchParams] = useSearchParams();
 
-  const categories = [
+  const categories = useMemo(() => [
     { id: 'alphabet', label: 'ASL Alphabet' },
     { id: 'numbers', label: 'ASL Numbers' },
     { id: 'words', label: 'ASL Words' },
     { id: 'marathi-alphabet', label: 'Marathi ABC' },
-  ];
+  ], []);
+
+  useEffect(() => {
+    const requestedCategory = searchParams.get('category');
+
+    if (requestedCategory && categories.some((category) => category.id === requestedCategory)) {
+      setSelectedCategory(requestedCategory);
+    }
+
+    return () => {
+      setSearchQuery('');
+    };
+  }, [categories, searchParams, setSearchQuery]);
 
   const getCategoryCount = (categoryId) => signs.filter(s => s.category === categoryId).length;
 

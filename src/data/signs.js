@@ -93,8 +93,21 @@ const aslWordSigns = aslWords.map((item) => ({
   difficulty: item.difficulty || "easy"
 }));
 
-const marathiAlphabetSigns = marathiAlphabet.map((item) => ({
-  word: item.letter,
+const HIDDEN_MARATHI_LETTERS = new Set(['ङ', 'ञ']);
+
+const CORRECTED_MARATHI_LABELS = {
+  'ष': 'स',
+  'स': 'ह',
+  'ह': 'ळ',
+  'ळ': 'क्ष',
+  'क्ष': 'ज्ञ'
+};
+
+const marathiAlphabetSigns = marathiAlphabet
+  .filter((item) => !HIDDEN_MARATHI_LETTERS.has(item.letter))
+  .filter((item) => item.letter !== 'ज्ञ')
+  .map((item) => ({
+  word: CORRECTED_MARATHI_LABELS[item.letter] || item.letter,
   category: "marathi-alphabet",
   src: item.src || null,
   handShape: item.handShape || "Standard position",
